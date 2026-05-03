@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>记忆力挑战游戏</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <div id="auth-container" class="container">
+            <h1>🧠 记忆力挑战游戏</h1>
+            <div class="auth-tabs">
+                <button id="login-tab" class="tab active" onclick="switchTab('login')">登录</button>
+                <button id="register-tab" class="tab" onclick="switchTab('register')">注册</button>
+            </div>
+            
+            <div id="login-form" class="form-container">
+                <div class="form-group">
+                    <label for="login-username">用户名</label>
+                    <input type="text" id="login-username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">密码</label>
+                    <input type="password" id="login-password" placeholder="请输入密码">
+                </div>
+                <button class="btn btn-primary" onclick="login()">登录</button>
+                <p id="login-message" class="message"></p>
+            </div>
+            
+            <div id="register-form" class="form-container hidden">
+                <div class="form-group">
+                    <label for="register-username">用户名</label>
+                    <input type="text" id="register-username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="register-password">密码</label>
+                    <input type="password" id="register-password" placeholder="请输入密码">
+                </div>
+                <div class="form-group">
+                    <label for="register-confirm">确认密码</label>
+                    <input type="password" id="register-confirm" placeholder="请再次输入密码">
+                </div>
+                <button class="btn btn-primary" onclick="register()">注册</button>
+                <p id="register-message" class="message"></p>
+            </div>
+        </div>
+
+        <div id="main-container" class="container hidden">
+            <div class="header">
+                <h2>欢迎，<span id="user-display"></span>！</h2>
+                <button class="btn btn-secondary" onclick="logout()">退出登录</button>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>简单模式</h3>
+                    <p>最高关卡: <span id="simple-highscore">0</span></p>
+                    <p>总游戏次数: <span id="simple-games">0</span></p>
+                </div>
+                <div class="stat-card">
+                    <h3>困难模式</h3>
+                    <p>最高关卡: <span id="hard-highscore">0</span></p>
+                    <p>总游戏次数: <span id="hard-games">0</span></p>
+                </div>
+            </div>
+            
+            <div class="game-modes">
+                <h3>选择游戏模式</h3>
+                <div class="mode-buttons">
+                    <button class="btn btn-large btn-success" onclick="startGame('simple')">
+                        <div class="mode-icon">🎯</div>
+                        <div class="mode-title">简单模式</div>
+                        <div class="mode-desc">记住颜色顺序，随着关卡增加，颜色数量增多</div>
+                    </button>
+                    <button class="btn btn-large btn-warning" onclick="startGame('hard')">
+                        <div class="mode-icon">⚡</div>
+                        <div class="mode-title">困难模式</div>
+                        <div class="mode-desc">记住颜色顺序，还要找出跳动的颜色，随着关卡增加难度翻倍</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="game-container" class="container hidden">
+            <div class="game-header">
+                <div class="game-info">
+                    <span class="level-info">关卡: <span id="current-level">1</span></span>
+                    <span class="mode-info" id="mode-display">简单模式</span>
+                </div>
+                <button class="btn btn-secondary" onclick="quitGame()">退出游戏</button>
+            </div>
+            
+            <div id="game-instruction" class="instruction">
+                <p>请记住下面显示的颜色顺序</p>
+            </div>
+            
+            <div id="color-display" class="color-display"></div>
+            
+            <div id="answer-area" class="answer-area hidden">
+                <p id="answer-instruction" class="instruction">请按顺序点击选择颜色</p>
+                
+                <div id="color-palette" class="color-palette"></div>
+                
+                <div class="selected-colors">
+                    <p>你的答案:</p>
+                    <div id="selected-display" class="selected-display"></div>
+                    <div class="answer-buttons">
+                        <button class="btn btn-secondary" onclick="clearSelection()">清除</button>
+                        <button class="btn btn-primary" onclick="submitAnswer()">提交答案</button>
+                    </div>
+                </div>
+                
+                <div id="hard-mode-area" class="hard-mode-area hidden">
+                    <p>请选择跳动的颜色位置（从左到右编号）:</p>
+                    <div id="flash-selection" class="flash-selection"></div>
+                    <p class="hint">已选择: <span id="flash-count">0</span> 个位置</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="result-container" class="container hidden">
+            <div class="result-card">
+                <h2>🎮 游戏结束</h2>
+                <div class="result-stats">
+                    <div class="result-item">
+                        <span class="result-label">最终关卡</span>
+                        <span class="result-value" id="result-level">0</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">用时</span>
+                        <span class="result-value" id="result-time">0秒</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">正确答案</span>
+                        <span class="result-value" id="result-correct">0</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">总答题数</span>
+                        <span class="result-value" id="result-total">0</span>
+                    </div>
+                    <div class="result-item accuracy">
+                        <span class="result-label">正确率</span>
+                        <span class="result-value" id="result-accuracy">0%</span>
+                    </div>
+                </div>
+                <div class="result-buttons">
+                    <button class="btn btn-primary" onclick="playAgain()">再玩一次</button>
+                    <button class="btn btn-secondary" onclick="backToMain()">返回主界面</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
