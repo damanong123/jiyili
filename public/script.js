@@ -108,11 +108,13 @@ async function register() {
         const result = await apiCall('/api/register', 'POST', { username, password });
         
         if (result.success) {
-            currentUser = result.user;
-            showMessage('register-message', '注册成功，正在进入游戏...', 'success');
+            showMessage('register-message', '注册成功！请使用新账号登录', 'success');
             setTimeout(() => {
-                showMainScreen();
-            }, 1000);
+                switchTab('login');
+                document.getElementById('login-username').value = username;
+                document.getElementById('login-password').value = '';
+                document.getElementById('login-password').focus();
+            }, 1500);
         } else {
             showMessage('register-message', result.message, 'error');
         }
@@ -278,7 +280,7 @@ function startRound() {
         colorDisplay.appendChild(colorBlock);
     });
     
-    const displayTime = 2000 + gameSession.colorSequence.length * 500;
+    const displayTime = 10000 + gameSession.colorSequence.length * 2000;
     
     setTimeout(() => {
         const blocks = colorDisplay.querySelectorAll('.color-block');
